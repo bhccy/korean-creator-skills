@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "skill": "reels-hook-templates",
+  "purpose": "첫 3초 후킹 문장 틀과 4단 구성 계획 시트. 복사해서 값만 채운다.",
+  "first_line_rules": {
+    "max_chars_on_screen": 12,
+    "max_seconds": 2.5,
+    "must_include_one_of": ["숫자", "금액", "기간", "대상"],
+    "banned_openers": ["안녕하세요", "여러분", "오늘은", "지금부터", "알아보겠습니다"],
+    "promise_must_be_paid_off_in": "beat_3"
+  },
+  "hook_types": [
+    {
+      "id": "declarative",
+      "name_ko": "선언형",
+      "name_en": "Declarative",
+      "best_for": "확실한 결론이 있을 때, 팔로우 유도",
+      "templates": [
+        { "pattern": "{대상}은 {결론}입니다", "example": "12월 지원금은 신청 순서가 아니라 서류 순서입니다" },
+        { "pattern": "{숫자}개만 지키면 됩니다", "example": "카드뉴스는 세 장이면 됩니다" },
+        { "pattern": "저는 {행동}을 그만뒀습니다", "example": "저는 하루 세 번 업로드를 그만뒀습니다" },
+        { "pattern": "{기간} 동안 {결과}였습니다", "example": "30일 동안 조회수 3배였습니다" },
+        { "pattern": "{대상}의 진짜 조건은 하나입니다", "example": "청년 지원금의 진짜 조건은 소득이 아닙니다" }
+      ]
+    },
+    {
+      "id": "conditional",
+      "name_ko": "조건형",
+      "name_en": "Conditional",
+      "best_for": "대상을 좁혀 리텐션을 올릴 때",
+      "templates": [
+        { "pattern": "{조건}이면 지금 멈추세요", "example": "월 200만 원 이하면 지금 멈추세요" },
+        { "pattern": "{대상}이라면 이건 아셔야 합니다", "example": "첫 직장인이라면 이건 아셔야 합니다" },
+        { "pattern": "{기간} 안에 {행동}할 거면 보세요", "example": "연말까지 신청할 거면 보세요" },
+        { "pattern": "{상황}인 분만 보세요", "example": "월세 살면서 청약 준비하는 분만 보세요" },
+        { "pattern": "이거 하나라도 해당되면 {결론}", "example": "하나라도 해당되면 대상 아닙니다" }
+      ]
+    },
+    {
+      "id": "empathetic",
+      "name_ko": "공감형",
+      "name_en": "Empathetic",
+      "best_for": "저장·댓글 전환",
+      "templates": [
+        { "pattern": "{상황} 해본 사람만 압니다", "example": "새벽에 편집해 본 사람만 압니다" },
+        { "pattern": "저도 {실패}했습니다", "example": "저도 세 번 떨어졌습니다" },
+        { "pattern": "{대상}이면 다들 여기서 막힙니다", "example": "카드뉴스 만들면 다들 첫 장에서 막힙니다" },
+        { "pattern": "{감정}일 때 보면 좋은 영상입니다", "example": "번아웃일 때 보면 좋은 영상입니다" },
+        { "pattern": "{대상}에게는 이게 제일 어렵습니다", "example": "1인 채널에는 꾸준함이 제일 어렵습니다" }
+      ]
+    },
+    {
+      "id": "warning",
+      "name_ko": "경고형",
+      "name_en": "Warning",
+      "best_for": "기한·손실이 실제로 있을 때",
+      "requires": "사실 근거",
+      "banned_words": ["평생 손해", "절대", "최악"],
+      "templates": [
+        { "pattern": "{행동}하면 {손실}합니다", "example": "기한 놓치면 다시 신청해야 합니다" },
+        { "pattern": "아직도 {잘못된 관행} 하세요?", "example": "아직도 캡처로 출처 대신 하세요?" },
+        { "pattern": "{대상}이 가장 많이 하는 실수입니다", "example": "체험단에서 가장 많이 하는 실수입니다" },
+        { "pattern": "이 조건은 {기간} 뒤에 바뀝니다", "example": "이 조건은 12월 말에 바뀝니다" },
+        { "pattern": "확인 안 하면 {결과}", "example": "확인 안 하면 환급 못 받습니다" }
+      ]
+    },
+    {
+      "id": "question",
+      "name_ko": "질문형",
+      "name_en": "Question",
+      "best_for": "댓글 유도",
+      "requires": "본문에서 답을 제시",
+      "templates": [
+        { "pattern": "왜 {현상}일까요?", "example": "왜 3초에서 다들 나갈까요?" },
+        { "pattern": "{숫자} 넣으면 어떻게 될까요?", "example": "제목에 숫자를 넣으면 어떻게 될까요?" },
+        { "pattern": "{대상}은 {질문}?", "example": "카드뉴스는 몇 장이 맞을까요?" },
+        { "pattern": "이거 {대상}일까요?", "example": "이거 지원금 대상일까요?" },
+        { "pattern": "{선택} 중 뭐가 나을까요?", "example": "릴스와 쇼츠, 뭐가 나을까요?" }
+      ]
+    }
+  ],
+  "four_beats": [
+    { "id": "beat_1_hook", "name_ko": "훅", "time_30s": "0-3s", "time_60s": "0-3s", "job": "멈추게 한다", "content": "결론·숫자·조건" },
+    { "id": "beat_2_evidence", "name_ko": "문제·근거", "time_30s": "3-12s", "time_60s": "3-20s", "job": "믿게 한다", "content": "왜 그런지, 출처·경험·수치" },
+    { "id": "beat_3_solution", "name_ko": "해결·핵심", "time_30s": "12-25s", "time_60s": "20-50s", "job": "가져가게 한다", "content": "방법 2-3개, 각각 예시" },
+    { "id": "beat_4_cta", "name_ko": "CTA", "time_30s": "25-30s", "time_60s": "50-60s", "job": "행동하게 한다", "content": "한 문장, 한 행동" }
+  ],
+  "retention_devices": [
+    { "id": "open_loop", "example": "그런데 여기서 문제가 하나 있습니다", "place": "beat_2 끝" },
+    { "id": "number_tease", "example": "세 가지만 말하겠습니다", "place": "beat_2 시작", "note": "3개를 실제로 세어 준다" },
+    { "id": "cut_rhythm", "example": "2-4초 간격 화면 전환", "place": "전 구간" },
+    { "id": "subtitle_rhythm", "example": "한 자막에 한 정보, 같은 크기 유지", "place": "전 구간" }
+  ],
+  "planning_sheet": {
+    "topic": "",
+    "one_claim": "",
+    "audience": "",
+    "hook_type": "",
+    "hook_line": "",
+    "hook_chars": 0,
+    "beats": [
+      { "beat": "beat_1_hook", "line": "", "subtitle": "" },
+      { "beat": "beat_2_evidence", "line": "", "subtitle": "" },
+      { "beat": "beat_3_solution", "line": "", "subtitle": "" },
+      { "beat": "beat_4_cta", "line": "", "subtitle": "" }
+    ],
+    "variants_to_test": ["", ""],
+    "disclosure_required": false,
+    "disclosure_text": ""
+  }
+}
