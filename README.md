@@ -1,7 +1,5 @@
 # korean-creator-skills
 
-[![CI](https://github.com/bhccy/korean-creator-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/bhccy/korean-creator-skills/actions/workflows/ci.yml)
-
 한국어 크리에이터를 위한 오픈소스 AI 스킬 모음 — 유튜브 쇼츠 대본, 릴스 3초 후킹, 공공·생활혜택 카드뉴스 팩트체크, 네이버 블로그 체험단·정보글, 게시 직전 캡션·해시태그 점검.
 Open-source AI skills for Korean creators: Shorts scripts, Reels hooks, fact-checked card news, Naver Blog reviews, and pre-publish caption/hashtag checks.
 
@@ -83,7 +81,7 @@ done
 python3 scripts/validate_skills.py
 ```
 
-모든 `SKILL.md`의 frontmatter(`name`, `description`), 필수 섹션, 상대 링크, 템플릿 JSON, 이메일·휴대폰 번호 포함 여부를 검사합니다. CI에서 같은 명령이 실행됩니다.
+모든 `SKILL.md`의 frontmatter(`name`, `description`), 필수 섹션, 상대 링크, 템플릿 JSON, 이메일·휴대폰 번호 포함 여부를 검사합니다.
 
 ## 저장소 구조 (Layout)
 
