@@ -42,6 +42,7 @@ EXTRA_SECTIONS = {
     "factcheck-cardnews": ("Source hierarchy", "Attribution line", "Card news layout"),
     "reels-hook-templates": ("Five hook types", "Four-beat structure"),
     "naver-blog-review": ("Disclosure first", "Readability format"),
+    "caption-hashtag-check": ("Caption structure", "Hashtag rules", "Title and first line", "Disclosure"),
 }
 
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
