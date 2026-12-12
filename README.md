@@ -75,13 +75,30 @@ done
 주제: 12월 청년 지원금 / 길이: 60초
 ```
 
-### 4. 자동 검증
+### 4. 자동 검증과 테스트
 
 ```bash
-python3 scripts/validate_skills.py
+python3 scripts/validate_skills.py               # 오류가 있으면 종료 코드 1
+python3 scripts/validate_skills.py --strict      # 경고도 실패로 처리
+python3 scripts/validate_skills.py --root PATH   # 다른 체크아웃을 검사(테스트용)
+python3 -m unittest discover -s tests -v         # 검증 스크립트 자체의 테스트
 ```
 
-모든 `SKILL.md`의 frontmatter(`name`, `description`), 필수 섹션, 상대 링크, 템플릿 JSON, 이메일·휴대폰 번호 포함 여부를 검사합니다.
+검사 항목은 11가지입니다.
+
+| 검사 | 수준 | 내용 |
+|---|---|---|
+| frontmatter | 오류 | `name`·`description`이 있는지 |
+| `name` | 오류 | 소문자·숫자·하이픈만, 64자 이하, 폴더명과 일치, 중복 없음 |
+| `description` | 오류·경고 | 10–1024자(오류), 라틴 문자 포함(경고 — AI 도구가 이 영어 문장으로 스킬을 고름) |
+| 필수 섹션 | 오류 | `## When to use`, `## Checklist` + 스킬별 추가 섹션 |
+| `## Anti-patterns` | 경고 | 없으면 경고 |
+| 상대 링크 | 오류 | 파일이 있는지, 저장소 밖으로 나가지 않는지 (`<...>` 목적지·퍼센트 인코딩 처리) |
+| 앵커 링크 | 경고 | 제목 슬러그와 맞는지 (GitHub과 같은 규칙: 밑줄 유지, 한글 유지) |
+| 템플릿 JSON | 오류 | 파싱되는지 |
+| 템플릿 연결 | 경고 | `SKILL.md`에서 링크되고 README에 실렸는지, `## Related templates`가 실제 템플릿을 가리키는지 |
+| README 등재 | 경고 | 모든 스킬 이름이 README에 있는지 |
+| 개인정보 | 오류 | Markdown·JSON 템플릿에 이메일·휴대폰 번호가 없는지 |
 
 ## 저장소 구조 (Layout)
 
@@ -100,7 +117,7 @@ korean-creator-skills/
 │   ├── naver-blog-review-outline.md
 │   └── caption-hashtag-worksheet.md
 ├── scripts/validate_skills.py
-├── .github/workflows/ci.yml
+├── tests/test_validate_skills.py
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
@@ -115,7 +132,8 @@ korean-creator-skills/
 3. 본문에는 최소 `## When to use`, `## Checklist` 섹션이 있어야 합니다. 가능하면 `## Anti-patterns`도 넣습니다.
 4. 상대 링크로 템플릿을 연결합니다.
 5. `python3 scripts/validate_skills.py`를 통과해야 병합됩니다.
-6. 개인정보(이메일, 휴대폰 번호, 실명, 계정 비밀번호)를 넣지 않습니다. 검증 스크립트가 막습니다.
+6. 검증 스크립트를 고쳤다면 `python3 -m unittest discover -s tests`도 통과해야 합니다.
+7. 개인정보(이메일, 휴대폰 번호, 실명, 계정 비밀번호)를 넣지 않습니다. 검증 스크립트가 막습니다.
 
 ## English
 
@@ -141,8 +159,15 @@ For other tools, paste a `SKILL.md` into the system prompt; the frontmatter bloc
 ### Validate
 
 ```bash
-python3 scripts/validate_skills.py     # add --strict to fail on warnings
+python3 scripts/validate_skills.py               # add --strict to fail on warnings
+python3 scripts/validate_skills.py --root PATH   # validate another checkout
+python3 -m unittest discover -s tests -v         # tests for the validator itself
 ```
+
+It checks frontmatter (`name`, `description`, uniqueness), required sections, relative links
+and anchors, JSON templates, template cross-references into `SKILL.md` and `README.md`, and
+privacy (e-mail addresses and Korean mobile numbers in Markdown and JSON). Errors exit 1;
+warnings only fail under `--strict`.
 
 ### Scope and limits
 
