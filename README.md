@@ -84,7 +84,7 @@ python3 scripts/validate_skills.py --root PATH   # 다른 체크아웃을 검사
 python3 -m unittest discover -s tests -v         # 검증 스크립트 자체의 테스트
 ```
 
-검사 항목은 11가지입니다.
+검사 항목은 12가지입니다.
 
 | 검사 | 수준 | 내용 |
 |---|---|---|
@@ -93,12 +93,38 @@ python3 -m unittest discover -s tests -v         # 검증 스크립트 자체의
 | `description` | 오류·경고 | 10–1024자(오류), 라틴 문자 포함(경고 — AI 도구가 이 영어 문장으로 스킬을 고름) |
 | 필수 섹션 | 오류 | `## When to use`, `## Checklist` + 스킬별 추가 섹션 |
 | `## Anti-patterns` | 경고 | 없으면 경고 |
+| 체크리스트 항목 | 경고 | `## Checklist` 안에 `- [ ]` 항목이 있는지 |
 | 상대 링크 | 오류 | 파일이 있는지, 저장소 밖으로 나가지 않는지 (`<...>` 목적지·퍼센트 인코딩 처리) |
-| 앵커 링크 | 경고 | 제목 슬러그와 맞는지 (GitHub과 같은 규칙: 밑줄 유지, 한글 유지) |
+| 앵커 링크 | 경고 | 제목 슬러그와 맞는지 (GitHub과 같은 규칙: 밑줄 유지, 한글 유지, 중복 제목은 `-1` 번호) |
 | 템플릿 JSON | 오류 | 파싱되는지 |
 | 템플릿 연결 | 경고 | `SKILL.md`에서 링크되고 README에 실렸는지, `## Related templates`가 실제 템플릿을 가리키는지 |
 | README 등재 | 경고 | 모든 스킬 이름이 README에 있는지 |
 | 개인정보 | 오류 | Markdown·JSON 템플릿에 이메일·휴대폰 번호가 없는지 |
+
+### 5. 게시 직전 캡션 검사
+
+`caption-hashtag-check`의 플랫폼 한도와 규칙을 게시 전에 로컬에서 검사합니다. Python 표준 라이브러리만 쓰고, 캡션 파일이나 표준 입력(`-`)을 받습니다.
+
+```bash
+python3 scripts/check_caption.py --platform instagram caption.txt
+python3 scripts/check_caption.py --platform youtube --title "제목" description.txt
+python3 scripts/check_caption.py --platform naver-clip --sponsored caption.txt --strict
+cat caption.txt | python3 scripts/check_caption.py --platform instagram -
+python3 scripts/check_caption.py --platform instagram --json caption.txt   # 기계용 JSON 보고서
+```
+
+| 검사 | 수준 | 내용 |
+|---|---|---|
+| 본문 한도 | 오류 | Instagram 2,200자 · YouTube Shorts 5,000바이트(UTF-8, 한글 1자 = 3바이트) · Naver Clip 3,000자 |
+| 제목 | 오류·경고 | YouTube 제목 100자 초과(오류), 제목 안 해시태그(경고) |
+| 해시태그 수 | 오류·경고 | Instagram·Clip 5개 초과(오류), YouTube 60개 초과는 전부 무시(오류)·6–60개는 경고 |
+| 해시태그 문자 | 오류·경고 | Clip은 `#`·`_` 외 이모지·특수문자(오류 — 입력해도 잘림) · 그 밖은 검색되지 않는 문자(경고), 같은 태그 반복(경고) |
+| 첫 줄 | 경고 | 첫 줄의 해시태그, Instagram 첫 줄 40자 초과 |
+| 구체성 | 경고 | 숫자 없음, 이모지 4개 이상 |
+| `--sponsored` | 오류 | 첫 두 줄 안에 대가성 문구가 문장으로 있는지 (`#광고` 태그만·뒤쪽 배치·누락) |
+| `--informational` | 경고 | 기준일(날짜)과 `출처` 표기가 있는지 |
+
+종료 코드는 `0` 정상, `1` 오류(또는 `--strict`에서 경고), `2` 입력 파일을 읽을 수 없음입니다. 플랫폼 수치는 2026-12-09에 공식 문서에서 확인한 값이므로, 플랫폼이 한도를 바꾸면 `scripts/check_caption.py`의 `LIMITS`와 스킬 표를 함께 고칩니다. 테스트는 `python3 -m unittest discover -s tests`에 함께 들어 있습니다.
 
 ## 저장소 구조 (Layout)
 
@@ -116,8 +142,12 @@ korean-creator-skills/
 │   ├── reels-hook-sheet.json
 │   ├── naver-blog-review-outline.md
 │   └── caption-hashtag-worksheet.md
-├── scripts/validate_skills.py
-├── tests/test_validate_skills.py
+├── scripts/
+│   ├── validate_skills.py
+│   └── check_caption.py
+├── tests/
+│   ├── test_validate_skills.py
+│   └── test_check_caption.py
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
@@ -133,7 +163,8 @@ korean-creator-skills/
 4. 상대 링크로 템플릿을 연결합니다.
 5. `python3 scripts/validate_skills.py`를 통과해야 병합됩니다.
 6. 검증 스크립트를 고쳤다면 `python3 -m unittest discover -s tests`도 통과해야 합니다.
-7. 개인정보(이메일, 휴대폰 번호, 실명, 계정 비밀번호)를 넣지 않습니다. 검증 스크립트가 막습니다.
+7. 캡션 스킬의 플랫폼 한도를 바꿨다면 `scripts/check_caption.py`의 `LIMITS`와 테스트도 함께 고칩니다.
+8. 개인정보(이메일, 휴대폰 번호, 실명, 계정 비밀번호)를 넣지 않습니다. 검증 스크립트가 막습니다.
 
 ## English
 
@@ -164,10 +195,25 @@ python3 scripts/validate_skills.py --root PATH   # validate another checkout
 python3 -m unittest discover -s tests -v         # tests for the validator itself
 ```
 
-It checks frontmatter (`name`, `description`, uniqueness), required sections, relative links
-and anchors, JSON templates, template cross-references into `SKILL.md` and `README.md`, and
-privacy (e-mail addresses and Korean mobile numbers in Markdown and JSON). Errors exit 1;
+It checks frontmatter (`name`, `description`, uniqueness), required sections and a checkbox
+item in `## Checklist`, relative links and anchors (duplicate headings numbered like GitHub),
+JSON templates, template cross-references into `SKILL.md` and `README.md`, and privacy
+(e-mail addresses and Korean mobile numbers in Markdown and JSON). Errors exit 1;
 warnings only fail under `--strict`.
+
+### Caption check
+
+```bash
+python3 scripts/check_caption.py --platform instagram caption.txt
+python3 scripts/check_caption.py --platform youtube --title "제목" description.txt
+python3 scripts/check_caption.py --platform naver-clip --sponsored caption.txt --strict
+```
+
+`scripts/check_caption.py` applies the `caption-hashtag-check` limits locally: body length,
+title, hashtag count and characters, first line, missing digits and emoji count, plus optional
+`--sponsored` (disclosure sentence in the first two lines) and `--informational` (reference
+date and source) checks. Add `--json` for a machine-readable report; `--strict` makes warnings
+fail; exit code 2 means the input file could not be read.
 
 ### Scope and limits
 

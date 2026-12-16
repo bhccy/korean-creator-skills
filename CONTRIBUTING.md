@@ -35,7 +35,7 @@
 
    ```bash
    python3 scripts/validate_skills.py
-   python3 -m unittest discover -s tests      # 검증 스크립트를 고쳤을 때
+   python3 -m unittest discover -s tests      # 검증 스크립트·캡션 검사 테스트
    ```
 
 ## 규칙
@@ -45,6 +45,7 @@
 - 저작권: 다른 사람의 글·이미지를 그대로 옮기지 않는다. 인용하면 출처를 적는다.
 - 한 스킬은 한 가지 일만 한다. 규칙이 늘어나면 스킬을 나눈다.
 - 플랫폼 정책·법령을 인용할 때는 문서 이름과 연도를 적는다. 바뀌면 갱신한다.
+- 캡션 스킬의 플랫폼 한도를 바꾸면 `scripts/check_caption.py`의 `LIMITS`와 `tests/test_check_caption.py`도 같은 값으로 고친다.
 
 ## PR
 

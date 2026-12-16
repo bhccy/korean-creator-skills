@@ -134,6 +134,24 @@ description: Reviews and rewrites Korean captions, titles, and hashtag sets for 
 - **인스타는 태그를 5개로 줄이고**, 남는 자리는 첫 줄과 본문에 쓴다.
 - **유튜브 설명 5,000바이트**는 한글 1,600자 남짓이다. 길게 쓰면 잘리므로 링크와 기준일을 앞쪽에 둔다.
 
+## 자동 검사 (scripts/check_caption.py)
+
+이 문서의 한도와 규칙은 저장소의 [`scripts/check_caption.py`](../../scripts/check_caption.py)로도 검사할 수 있다. Python 표준 라이브러리만 쓰고, 캡션 파일이나 표준 입력(`-`)을 받는다.
+
+```bash
+python3 scripts/check_caption.py --platform instagram caption.txt
+python3 scripts/check_caption.py --platform youtube --title "제목" description.txt
+python3 scripts/check_caption.py --platform naver-clip --sponsored caption.txt --strict
+python3 scripts/check_caption.py --platform instagram --json caption.txt
+```
+
+- 오류: 본문 한도(인스타 2,200자·유튜브 5,000바이트·클립 3,000자), 유튜브 제목 100자, 해시태그 수 한도, 클립 해시태그 문자(입력해도 잘림)
+- 경고: 첫 줄 해시태그, 인스타 첫 줄 40자 초과, 같은 태그 반복, 검색되지 않는 태그 문자, 숫자 없음, 이모지 4개 이상
+- `--sponsored`: 첫 두 줄 안의 대가성 문구(문장) 확인 · `--informational`: 기준일·`출처` 확인
+- `--strict`: 경고도 실패로 처리
+
+플랫폼이 한도를 바꾸면 위 표와 스크립트의 `LIMITS`를 함께 고친다.
+
 ## Checklist
 
 - [ ] 캡션이 세 블록(첫 줄·본문·마지막 줄)으로 나뉘고 첫 줄이 40자 이내다

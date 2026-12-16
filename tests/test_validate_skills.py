@@ -235,6 +235,36 @@ class TestSections(ValidatorTestCase):
         self.assertEqual(strict.returncode, 1)
         self.assertIn("FAILED", strict.stdout)
 
+    def test_checklist_without_checkbox_warns(self):
+        body = (
+            "## When to use\n\n- x\n\n## Checklist\n\n- plain bullet, no box\n\n"
+            "## Anti-patterns\n\n- z\n\n"
+            "## Related templates\n\n- [sheet](../../templates/demo-sheet.md)\n"
+            "- [sheet json](../../templates/demo-sheet.json)\n"
+        )
+        self.repo.write_skill(self.repo.skill_body(body))
+        lenient = self.repo.run()
+        self.assertEqual(lenient.returncode, 0, lenient.stdout)
+        self.assertIn("'## Checklist' has no checkbox items", lenient.stdout)
+        strict = self.repo.run("--strict")
+        self.assertEqual(strict.returncode, 1)
+
+    def test_checkbox_in_the_body_but_not_in_checklist_warns(self):
+        body = (
+            "## When to use\n\n- [ ] box outside the checklist\n\n"
+            "## Checklist\n\n- plain bullet\n\n"
+            "## Anti-patterns\n\n- z\n\n"
+            "## Related templates\n\n- [sheet](../../templates/demo-sheet.md)\n"
+            "- [sheet json](../../templates/demo-sheet.json)\n"
+        )
+        self.repo.write_skill(self.repo.skill_body(body))
+        result = self.repo.run()
+        self.assertIn("'## Checklist' has no checkbox items", result.stdout)
+
+    def test_checklist_with_checkbox_does_not_warn(self):
+        result = self.repo.run()
+        self.assertNotIn("has no checkbox items", result.stdout)
+
 
 class TestLinks(ValidatorTestCase):
     def test_broken_relative_link(self):
@@ -280,6 +310,29 @@ class TestLinks(ValidatorTestCase):
         self.repo.write_file("docs/page.md", "# Top heading\n")
         self.repo.write_skill(
             self.repo.skill_body(self.repo.link_in_body("[page](../../docs/page.md#nope)"))
+        )
+        result = self.repo.run()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("anchor not found", result.stdout)
+
+    def test_duplicate_heading_anchor_is_numbered_like_github(self):
+        self.repo.write_file("docs/page.md", "# Top heading\n\n## 예시\n\n## 예시\n")
+        self.repo.write_skill(
+            self.repo.skill_body(self.repo.link_in_body("[page](../../docs/page.md#예시-1)"))
+        )
+        self.repo.assert_ok(self)
+
+    def test_first_duplicate_heading_keeps_the_plain_anchor(self):
+        self.repo.write_file("docs/page.md", "# Top heading\n\n## 예시\n\n## 예시\n")
+        self.repo.write_skill(
+            self.repo.skill_body(self.repo.link_in_body("[page](../../docs/page.md#예시)"))
+        )
+        self.repo.assert_ok(self)
+
+    def test_second_duplicate_beyond_the_count_warns(self):
+        self.repo.write_file("docs/page.md", "# Top heading\n\n## 예시\n\n## 예시\n")
+        self.repo.write_skill(
+            self.repo.skill_body(self.repo.link_in_body("[page](../../docs/page.md#예시-2)"))
         )
         result = self.repo.run()
         self.assertEqual(result.returncode, 0, result.stdout)
@@ -423,6 +476,24 @@ class TestHelpers(unittest.TestCase):
 
     def test_link_targets_ignores_inline_code(self):
         self.assertEqual(self.module.link_targets("`[a](b.md)`"), [])
+
+    def test_heading_slugs_numbers_duplicates(self):
+        slugs = self.module.heading_slugs("# 제목\n\n## 예시\n\n## 예시\n")
+        self.assertEqual(slugs, {"제목", "예시", "예시-1"})
+
+    def test_section_text_stops_at_the_next_h2(self):
+        text = (
+            "## When to use\n\n- x\n\n## Checklist\n\n- [ ] y\n\n"
+            "## Anti-patterns\n\n- z\n"
+        )
+        body = self.module.section_text(text, "Checklist")
+        self.assertIsNotNone(body)
+        self.assertIn("- [ ] y", body)
+        self.assertNotIn("Anti-patterns", body)
+        self.assertNotIn("- x", body)
+
+    def test_section_text_returns_none_when_missing(self):
+        self.assertIsNone(self.module.section_text("## When to use\n\n- x\n", "Checklist"))
 
 
 if __name__ == "__main__":

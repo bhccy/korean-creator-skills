@@ -7,10 +7,12 @@ Checks
 2. `name` is lowercase-hyphen, at most 64 characters, equals its folder name, and is unique.
 3. `description` is between 10 and 1024 characters and contains Latin letters
    (AI tools pick a skill from this English line).
-4. Required `##` sections are present (common ones plus per-skill extras).
+4. Required `##` sections are present (common ones plus per-skill extras), and
+   `## Checklist` contains at least one checkbox item (warning only).
 5. Every relative Markdown link and image resolves to an existing file
    (`<angle-bracket>` destinations and percent-encoded paths are handled).
-6. In-file anchor links resolve to a heading (warning only).
+6. In-file anchor links resolve to a heading, counting duplicate headings the
+   way GitHub does (`title`, `title-1`, ...) (warning only).
 7. Every templates/*.json file parses as JSON.
 8. Every template file is linked from at least one SKILL.md, and listed in README.md
    (warnings only).
@@ -38,7 +40,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-VALIDATOR_VERSION = "1.1.0"
+VALIDATOR_VERSION = "1.2.0"
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 ROOT = DEFAULT_ROOT
@@ -170,6 +172,38 @@ def slugify(title: str) -> str:
     return re.sub(r"\s+", "-", title.strip())
 
 
+def heading_slugs(text: str) -> set[str]:
+    """Anchor slugs for every heading, numbering duplicates like GitHub (`a`, `a-1`)."""
+    slugs: set[str] = set()
+    counts: dict[str, int] = {}
+    for _, title in headings(text):
+        base = slugify(title)
+        count = counts.get(base, 0)
+        counts[base] = count + 1
+        slugs.add(base if count == 0 else f"{base}-{count}")
+    return slugs
+
+
+def section_text(text: str, section: str) -> str | None:
+    """Body under the first `##` heading whose title contains `section` (case-insensitive)."""
+    lines = strip_code(text).splitlines()
+    collected: list[str] = []
+    found = False
+    for line in lines:
+        match = HEADING_RE.match(line)
+        if match:
+            level = len(match.group(1))
+            title = re.sub(r"\s+#+\s*$", "", match.group(2)).strip()
+            if found and level <= 2:
+                break
+            if not found and level == 2 and section.lower() in title.lower():
+                found = True
+                continue
+        if found:
+            collected.append(line)
+    return "\n".join(collected) if found else None
+
+
 def link_targets(text: str) -> list[tuple[str, str]]:
     """Return (label, destination) for every Markdown link outside code.
 
@@ -234,6 +268,9 @@ def check_sections(where: str, text: str, name: str | None) -> None:
             error(where, f"missing required section: '## *{section}*'")
     if not any("anti-patterns" in title for title in titles):
         warn(where, "no '## Anti-patterns' section")
+    checklist = section_text(text, "Checklist")
+    if checklist is not None and not re.search(r"^\s*[-*+]\s+\[[ xX]\]", checklist, re.MULTILINE):
+        warn(where, "'## Checklist' has no checkbox items (`- [ ]`)")
 
 
 def check_privacy(where: str, text: str) -> None:
@@ -263,7 +300,7 @@ def check_links(where: str, path: Path, text: str) -> None:
                 error(where, f"broken link: {dest} (from {label!r})")
                 continue
         if fragment and resolved.suffix == ".md":
-            slugs = {slugify(title) for _, title in headings(read(resolved))}
+            slugs = heading_slugs(read(resolved))
             if unquote(fragment).lower() not in slugs:
                 warn(where, f"anchor not found: {dest}")
 
