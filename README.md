@@ -81,7 +81,7 @@ done
 python3 scripts/validate_skills.py               # 오류가 있으면 종료 코드 1
 python3 scripts/validate_skills.py --strict      # 경고도 실패로 처리
 python3 scripts/validate_skills.py --root PATH   # 다른 체크아웃을 검사(테스트용)
-python3 -m unittest discover -s tests -v         # 검증 스크립트 자체의 테스트
+python3 -m unittest discover -s tests -v         # 검증 스크립트·캡션 검사 테스트
 ```
 
 검사 항목은 12가지입니다.
@@ -192,7 +192,7 @@ For other tools, paste a `SKILL.md` into the system prompt; the frontmatter bloc
 ```bash
 python3 scripts/validate_skills.py               # add --strict to fail on warnings
 python3 scripts/validate_skills.py --root PATH   # validate another checkout
-python3 -m unittest discover -s tests -v         # tests for the validator itself
+python3 -m unittest discover -s tests -v         # tests for the validator and caption checker
 ```
 
 It checks frontmatter (`name`, `description`, uniqueness), required sections and a checkbox
